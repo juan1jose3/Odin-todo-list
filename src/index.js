@@ -8,4 +8,5 @@ const stateHandler = new StateHandler();
 const todoView = new TodoView();
 
 const todoController = new TodoController(stateHandler, todoView);
+
 todoController.showView();

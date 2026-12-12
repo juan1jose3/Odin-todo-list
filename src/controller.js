@@ -4,8 +4,9 @@ export class TodoController{
         this.todoView = todoView;
     }
 
-
     showView(){
+      
+        this.todoView.renderCurrentProjectToSideBar(this.stateHandler.getProjects());
         const mainContainer = document.querySelector(".main-container");
 
         mainContainer.addEventListener("input", event => {

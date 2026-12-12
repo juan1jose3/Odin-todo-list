@@ -1,15 +1,35 @@
 import { ProjectHandler } from "./project";
+import { ToDoTask } from "./todos";
 
 export class StateHandler{
     constructor(){
         this.projectCollection = [];
+        this.getDataFromLocalStorage();
+    }
+
+    // Storage methods
+
+    getDataFromLocalStorage() {
+        const raw = localStorage.getItem("projects");
+        if (!raw) return;
+
+        const parsedObject = JSON.parse(raw);
+
+        this.projectCollection = parsedObject.map(p => {
+            const project = new ProjectHandler(p.projectId, p.projectName, p.projectDescription);
+
+            project.todoCollection = p.todoCollection.map(t => new ToDoTask(t.id, t.title, t.description, t.dueDate, t.priority, t.isDone));
+            return project;
+        });
+    }
+    
+    saveToStorage() {
+        localStorage.setItem("projects", JSON.stringify(this.projectCollection));
     }
 
     getProjectIndex(projectId){
         const index = this.projectCollection.findIndex(item => item.projectId === projectId);
-
         if (index === -1) return;
-
         return index;
     }
 
@@ -20,9 +40,10 @@ export class StateHandler{
     addProject(projectId,name, description = ""){
         const newProject = new ProjectHandler(projectId, name, description);
         this.projectCollection.push(newProject);
+        this.saveToStorage();
     }
 
-    getProjects(){ // I have to change this to return when UI
+    getProjects(){
         return this.projectCollection;
     }
 
@@ -30,6 +51,7 @@ export class StateHandler{
         const index = this.getProjectIndex(projectId);
         if(index === undefined) return;
         this.projectCollection.splice(index, 1);
+        this.saveToStorage();
     }
 
     editProject(projectId, newProjectName, newProjectDescription){
@@ -38,6 +60,7 @@ export class StateHandler{
 
         this.projectCollection[index]["projectName"] = newProjectName;
         this.projectCollection[index]["projectDescription"] = newProjectDescription;
+        this.saveToStorage();
         
     }
 
@@ -72,19 +95,22 @@ export class StateHandler{
         const taskId = crypto.randomUUID();
         const index = this.getProjectIndex(projectId);
         if(index === undefined) return;
-        this.projectCollection[index].addTodo(taskId,title, description, dueDate, priority);
+        this.projectCollection[index].addTodo(taskId, title, description, dueDate, priority);
+        this.saveToStorage();
     }
 
     deleteTodoTask(projectId, taskId){
         const index = this.getProjectIndex(projectId);
         if(index === undefined) return;
         this.projectCollection[index].deleteTodo(taskId);
+        this.saveToStorage();
     }
 
     editTodoTask(projectId, taskId, taskTitle, taskDescription, dueDate, taskPriority){
         const index = this.getProjectIndex(projectId);
         if(index === undefined) return;
-        this.projectCollection[index].editTodo(taskId,taskTitle, taskDescription, dueDate, taskPriority);
+        this.projectCollection[index].editTodo(taskId, taskTitle, taskDescription, dueDate, taskPriority);
+        this.saveToStorage();
     }
 
     //filtering methods
